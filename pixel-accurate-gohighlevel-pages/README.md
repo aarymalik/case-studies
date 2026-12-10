@@ -1,11 +1,12 @@
-# Pixel-accurate GoHighLevel pages from HTML mockups
+# Pixel-accurate builder pages from HTML mockups
 
 **Client:** an online trading-education business (name withheld)
-**Stack:** HTML mockups, landing pages and popups built in GoHighLevel (LeadConnector), QA in Claude Code with the Playwright browser
+**Stack:** HTML mockups; this client's landing pages and popups were built in GoHighLevel (LeadConnector); QA in Claude Code with the Playwright browser. The workflow works with any page builder or a hand-coded page.
 **My role:** built the QA workflow and ran the page reviews: comparing each built page with its design, writing and testing the fixes, and rechecking after the team applied them
 **Timeline:** November to December 2026, three pages, ten review rounds
 
 <p>
+  <img src="https://img.shields.io/badge/Any_page_builder-6E40C9?style=flat-square" />
   <img src="https://img.shields.io/badge/GoHighLevel-1E88E5?style=flat-square" />
   <img src="https://img.shields.io/badge/Claude_Code-D97757?style=flat-square&logo=anthropic&logoColor=white" />
   <img src="https://img.shields.io/badge/Playwright-2EAD33?style=flat-square&logo=playwright&logoColor=white" />
@@ -30,12 +31,12 @@ The brief: **make each built page match its design at desktop, tablet and mobile
 
 ## What I built
 
-A repeatable QA workflow, run as a `/compare` command in Claude Code. The workflow is open source: [aarymalik/buildcheck](https://github.com/aarymalik/buildcheck).
+A repeatable QA workflow, run as a `/compare` command in Claude Code. It works with any page builder (GoHighLevel, ClickFunnels, HubSpot, Unbounce, Kajabi, WordPress/Elementor, Webflow, Wix, Squarespace, Shopify, Framer and others) or a hand-coded page. This client's pages were in GoHighLevel, so the examples below come from there. The workflow is open source: [aarymalik/buildcheck](https://github.com/aarymalik/buildcheck).
 
 ```mermaid
 flowchart LR
   M[HTML mockup] --> B[Real browser<br/>Playwright, logged-in profile]
-  P[GHL preview link] --> B
+  P[Builder preview link<br/>any builder] --> B
   B --> C[Compare section by section<br/>1440 / 1024 / 390px<br/>screenshots + measured styles]
   C --> F[Fix: builder setting,<br/>scoped CSS or code]
   F --> T[Test on the live preview<br/>inject + re-measure]
@@ -58,7 +59,7 @@ GoHighLevel preview links answer a plain HTTP request with `403 Forbidden`, and 
 ### 3. Fixes in the builder's own language
 
 - **The lightest fix first:** a builder setting if one exists, then scoped CSS, then custom code.
-- **Only the builder's own IDs** (`#sub-heading-…`, `#button-…_btn`, `#hl_main_popup-…`). There are no new classes for the team to add, so nothing breaks when a page is republished.
+- **Only the builder's own IDs.** The workflow reads each builder's stable element IDs and attributes from the page (in GoHighLevel: `#sub-heading-…`, `#button-…_btn`, `#hl_main_popup-…`). There are no new classes for the team to add, so nothing breaks when a page is republished.
 - **Formatting the team already uses becomes a hook.** For example, phrases they made bold in the editor got a teal highlight, scoped by element ID so bold author names stayed plain.
 - **CSS lifted from the mockup** with its media queries, so a mobile-only rule stays mobile-only.
 
@@ -74,6 +75,17 @@ Each CSS block and script was **injected into the live preview and re-measured**
 ### 5. Recheck rounds until it's closed
 
 After the team pasted the fixes, a **recheck** re-measured the page against the mockup and reported each issue as ✅ fixed, ⏳ still open, 🆕 new or 🙈 ignored. Each round was saved as a numbered report, so the team could reply "ignore 5, redo 2 as CSS".
+
+### 6. Any builder, not just one
+
+Nothing in the workflow is tied to GoHighLevel:
+
+- **It finds each builder's own hooks.** It reads the element IDs, data attributes and structural classes in the built page, then reloads to check they don't change. Random generated classes are skipped.
+- **When an element has no stable hook,** the fix is an editor step: set an ID in the builder's own "CSS ID" or attribute field. It never relies on made-up classes.
+- **Breakpoints come from the mockup,** checked against the builder's own, so a fix doesn't clash with the builder's responsive rules.
+- **Paste locations for each builder:** page CSS, head code and HTML blocks. It warns when a builder only allows HTML inside an iframe, which page CSS can't reach.
+- **Hand-coded pages** get a patch to the source instead of override CSS.
+- **Quirks are logged under each builder,** so every new page in that builder starts from what is already known.
 
 ## The three pages
 
@@ -100,6 +112,7 @@ The holiday page went furthest:
 - **All three pages closed** with **0 open issues**, apart from a few the client chose to keep as built.
 - **Every fix was tested on the live preview before hand-off.** In the recheck rounds, none of the pasted CSS or scripts broke something else.
 - **No manual class editing.** All the CSS targets GoHighLevel's own IDs, so the team only pastes code into page settings.
+- **Reusable in any builder.** The same workflow now runs on pages from any builder or hand-coded pages.
 - **A growing knowledge base.** Each builder quirk and its fix is logged, so the next page starts ahead.
 
 ## What I'd point to
